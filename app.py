@@ -133,7 +133,8 @@ by_day = query(f"SELECT isodow(time) AS day, {PUNCTUAL} AS pct FROM {DATA} {WHER
 trend = query(f"SELECT time::DATE AS date, {PUNCTUAL} AS pct FROM {DATA} {WHERE} GROUP BY 1 ORDER BY 1")
 heat = query(f"SELECT isodow(time) AS day, hour(time) AS hour, {PUNCTUAL} AS pct "
              f"FROM {DATA} {WHERE} GROUP BY 1, 2")
-lines = query(f"""SELECT line_number AS line, COUNT(*) AS stops, {PUNCTUAL} AS pct, {DELAY} AS delay
+lines = query(f"""SELECT CASE WHEN regexp_full_match(line_number, '[0-9]+')
+                 THEN train_type || line_number ELSE line_number END AS line, COUNT(*) AS stops, {PUNCTUAL} AS pct, {DELAY} AS delay
     FROM {DATA} {WHERE} AND line_number <> '' GROUP BY 1 HAVING COUNT(*) >= 200
     ORDER BY pct LIMIT 10""")
 
